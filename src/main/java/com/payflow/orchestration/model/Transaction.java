@@ -29,6 +29,9 @@ public class Transaction {
     @Column(nullable = false)
     private Long amount;
 
+    @Column(nullable = false, length = 3)
+    private String currency = "INR";
+
     @Column(name = "gateway_reference")
     private String gatewayReference;
 
@@ -72,6 +75,14 @@ public class Transaction {
 
     public void setAmount(Long amount) {
         this.amount = amount;
+    }
+
+    public String getCurrency() {
+    return currency;
+    }
+
+    public void setCurrency(String currency) {
+    this.currency = currency;
     }
 
     public String getGatewayReference() {

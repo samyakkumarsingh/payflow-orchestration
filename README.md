@@ -133,3 +133,28 @@ Next planned modules:
 - gateway abstraction
 - reconciliation engine
 - idempotency APIs
+
+# Current Capabilities
+
+- FSM-driven payment orchestration
+- PostgreSQL + Flyway infrastructure
+- Immutable audit logging
+- Deterministic gateway simulation engine
+- Multi-gateway abstraction layer
+- Gateway orchestration integration testing
+- PCI-oriented PII sanitization
+
+# Supported Mock Gateways
+
+- Razorpay
+- Stripe
+- PayU
+- UPI
+
+# Current Architecture
+
+Gateway Adapter
+→ Normalized Gateway Response
+→ Gateway Orchestration Service
+→ FSM Transition
+→ Audit Log Generation

@@ -1,51 +1,171 @@
-# ADR-002: Gateway Simulation Strategy
+# ADR-002: Gateway Simulation Architecture
 
 ## Status
+
 Accepted
 
-## Context
-
-The PayFlow orchestration engine requires integration with multiple payment providers such as Razorpay, Stripe, PayU, and UPI systems.
-
-Real gateway integrations introduce:
-- network instability
-- rate limiting
-- variable latency
-- non-deterministic behavior
-
-Direct integration during early development would slow testing and tightly couple orchestration logic to external systems.
-
 ---
 
-## Decision
+# Context
 
-A gateway abstraction layer will be introduced using the PaymentGateway interface.
+The PayFlow orchestration engine must support multiple payment gateways while maintaining a consistent internal orchestration workflow.
 
-Mock gateway adapters will simulate:
-- successful authorization
-- declines
+Real payment gateways exhibit:
+- latency
 - timeouts
-- 5xx failures
+- declines
 - rate limiting
+- transient failures
 
-All adapters will return a normalized GatewayResponse object.
+The project requires:
+- deterministic testing
+- reproducible failure scenarios
+- gateway abstraction
+- orchestration-layer isolation
+- scalable adapter architecture
 
-Transaction state transitions remain the responsibility of the orchestration layer rather than the adapters themselves.
+Direct integration with live gateways during early development would introduce:
+- flaky tests
+- nondeterministic behavior
+- infrastructure instability
+- external dependency coupling
+
+A mock gateway simulation layer is required to safely validate orchestration behavior.
 
 ---
 
-## Consequences
+# Decision
 
-### Pros
+The system will implement a normalized gateway abstraction layer using:
 
-- deterministic testing
-- faster development
-- provider-independent orchestration
-- simplified integration testing
-- reusable gateway abstraction
+- PaymentGateway interface
+- GatewayResponse normalized contract
+- GatewayResponseStatus enum
+- GatewaySimulationType enum
+- GatewaySimulationConfig deterministic configuration object
 
-### Cons
+All mock adapters inherit shared behavior from:
 
-- simulated behavior differs from real gateway edge cases
-- additional abstraction layer increases complexity
-- future real integrations require adapter expansion
+AbstractMockGatewayAdapter
+
+Supported simulated behaviors:
+- SUCCESS
+- DECLINE
+- TIMEOUT
+- ERROR
+- RATE_LIMIT
+
+Gateway adapters:
+- return normalized infrastructure responses only
+- do not mutate transaction states directly
+- remain isolated from business orchestration logic
+
+The orchestration layer:
+- interprets gateway responses
+- invokes FSM transitions
+- generates audit logs
+
+Simulation behavior is deterministic and configurable rather than random.
+
+Artificial latency is simulated using configurable delays.
+
+---
+
+# Consequences
+
+## Pros
+
+- deterministic integration tests
+- reproducible failure scenarios
+- scalable adapter architecture
+- centralized simulation logic
+- reduced code duplication
+- clear separation of concerns
+- gateway-independent orchestration behavior
+- improved CI stability
+- easier future gateway expansion
+
+---
+
+## Cons
+
+- simulations are not fully production-realistic
+- synchronous delay simulation uses blocking Thread.sleep()
+- no async event/webhook simulation yet
+- no real SDK/network behavior validation
+- simplified failure semantics
+
+---
+
+# Architectural Principles Established
+
+## 1. Gateway Adapters Are Infrastructure Components
+
+Adapters:
+- communicate with gateway systems
+- normalize responses
+- remain business-logic agnostic
+
+Adapters do NOT:
+- transition transaction states
+- persist entities
+- execute orchestration workflows
+
+---
+
+## 2. FSM Owns Business Workflow
+
+Transaction state transitions are centralized inside:
+TransactionStateMachine
+
+This prevents:
+- distributed workflow logic
+- inconsistent state mutation
+- orchestration drift
+
+---
+
+## 3. Deterministic Testing Over Randomness
+
+Simulation behavior is explicitly configured.
+
+The system intentionally avoids:
+- random failures
+- probabilistic latency
+- nondeterministic orchestration behavior
+
+This ensures:
+- stable CI execution
+- reproducible debugging
+- predictable integration tests
+
+---
+
+## 4. Shared Infrastructure Behavior Is Centralized
+
+Shared gateway simulation logic is centralized in:
+AbstractMockGatewayAdapter
+
+This includes:
+- latency simulation
+- response generation
+- timeout simulation
+- failure simulation
+
+Concrete adapters remain intentionally lightweight.
+
+---
+
+# Future Evolution
+
+Future enhancements may include:
+- async webhook simulation
+- network jitter simulation
+- packet loss simulation
+- partial capture flows
+- retry-after semantics
+- sandbox/live environment modes
+- real SDK integrations
+- circuit breaker simulation
+- event-driven orchestration
+- Testcontainers-based gateway infrastructure

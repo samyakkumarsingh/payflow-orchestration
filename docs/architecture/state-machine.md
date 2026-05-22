@@ -64,3 +64,24 @@ stateDiagram-v2
     REFUNDED --> [*]
     FAILED --> [*]
 ```
+
+# Gateway Response Mapping
+
+The orchestration layer maps normalized gateway responses into transaction business states.
+
+| Gateway Response Status | Transaction State |
+|---|---|
+| SUCCESS | AUTHORISED |
+| DECLINED | AUTH_FAILED |
+| TIMEOUT | AUTH_FAILED |
+| ERROR | AUTH_FAILED |
+| RATE_LIMITED | AUTH_FAILED |
+
+This mapping is currently handled inside:
+GatewayOrchestrationService
+
+Future versions may introduce:
+- retry orchestration
+- gateway failover routing
+- async reconciliation
+- soft vs hard declines

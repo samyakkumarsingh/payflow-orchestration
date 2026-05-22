@@ -110,3 +110,25 @@ When modifying this project:
 - preserve financial correctness
 - preserve auditability
 - preserve idempotency guarantees
+
+## Current Stable Milestone
+
+Phase: Gateway Orchestration Foundation
+
+Implemented:
+- FSM orchestration
+- Gateway abstraction layer
+- Deterministic gateway simulations
+- Gateway orchestration service
+- Adapter-to-FSM integration testing
+- UTC-safe test infrastructure
+
+Current Architecture:
+Gateway Adapter
+→ GatewayResponse
+→ GatewayOrchestrationService
+→ TransactionStateMachine
+→ TransactionStateLog
+
+Key Architectural Principle:
+Gateway adapters are infrastructure-only and do not mutate business state directly.
