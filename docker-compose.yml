@@ -4,11 +4,12 @@ services:
     image: postgres:15
     container_name: payflow_db
     environment:
-      POSTGRES_DB: payflow
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: secretpassword
+      - POSTGRES_DB=payflow
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin
+      - TZ=UTC
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
