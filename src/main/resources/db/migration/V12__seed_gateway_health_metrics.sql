@@ -1,0 +1,56 @@
+INSERT INTO gateway_health_metrics (
+    id,
+    gateway,
+    payment_method,
+    success_rate,
+    p95_latency_ms,
+    total_requests,
+    failed_requests,
+    circuit_state,
+    recorded_at
+)
+VALUES
+(
+    gen_random_uuid(),
+    'RAZORPAY',
+    'CARD',
+    99.20,
+    120,
+    100000,
+    800,
+    'CLOSED',
+    NOW()
+),
+(
+    gen_random_uuid(),
+    'STRIPE',
+    'CARD',
+    98.70,
+    180,
+    95000,
+    1235,
+    'CLOSED',
+    NOW()
+),
+(
+    gen_random_uuid(),
+    'PAYU',
+    'CARD',
+    96.50,
+    260,
+    85000,
+    2975,
+    'CLOSED',
+    NOW()
+),
+(
+    gen_random_uuid(),
+    'UPI',
+    'UPI',
+    99.80,
+    90,
+    150000,
+    300,
+    'CLOSED',
+    NOW()
+);

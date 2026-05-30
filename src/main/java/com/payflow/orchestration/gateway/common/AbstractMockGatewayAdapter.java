@@ -2,17 +2,17 @@ package com.payflow.orchestration.gateway.common;
 
 import com.payflow.orchestration.gateway.GatewayResponse;
 import com.payflow.orchestration.gateway.GatewayResponseStatus;
-import com.payflow.orchestration.gateway.GatewayType;
 import com.payflow.orchestration.gateway.PaymentGateway;
 import com.payflow.orchestration.gateway.simulation.GatewaySimulationConfig;
 import com.payflow.orchestration.gateway.simulation.GatewaySimulationType;
 
+import java.time.Instant;
 import java.util.UUID;
 
 public abstract class AbstractMockGatewayAdapter implements PaymentGateway {
 
     /**
-     * Executes simulated payment flow.
+     * Simulates gateway payment processing.
      */
     @Override
     public GatewayResponse processPayment(
@@ -21,80 +21,79 @@ public abstract class AbstractMockGatewayAdapter implements PaymentGateway {
             GatewaySimulationConfig simulationConfig
     ) {
 
-        simulateDelay(simulationConfig.getDelayMillis());
+        GatewaySimulationType simulationType =
+                simulationConfig.getSimulationType();
 
-        GatewaySimulationType simulationType = simulationConfig.getSimulationType();
+        Long latencyMs =
+                simulationConfig.getLatencyMs();
 
-        return switch (simulationType) {
+        switch (simulationType) {
 
-            case SUCCESS -> buildResponse(
-                    GatewayResponseStatus.SUCCESS,
-                    generateGatewayReference(),
-                    "Payment authorized successfully",
-                    false
-            );
+            case SUCCESS -> {
+                return buildResponse(
+                        GatewayResponseStatus.SUCCESS,
+                        generateGatewayReference(),
+                        "Payment authorised successfully",
+                        false,
+                        latencyMs
+                );
+            }
 
-            case DECLINE -> buildResponse(
-                    GatewayResponseStatus.DECLINED,
-                    generateGatewayReference(),
-                    "Payment declined by gateway",
-                    false
-            );
+            case DECLINE -> {
+                return buildResponse(
+                        GatewayResponseStatus.DECLINED,
+                        generateGatewayReference(),
+                        "Payment declined by gateway",
+                        false,
+                        latencyMs
+                );
+            }
 
-            case TIMEOUT -> buildResponse(
-                    GatewayResponseStatus.TIMEOUT,
-                    null,
-                    "Gateway timeout occurred",
-                    true
-            );
+            case TIMEOUT -> {
+                return buildResponse(
+                        GatewayResponseStatus.TIMEOUT,
+                        generateGatewayReference(),
+                        "Gateway timeout occurred",
+                        true,
+                        latencyMs
+                );
+            }
 
-            case ERROR -> buildResponse(
-                    GatewayResponseStatus.ERROR,
-                    null,
-                    "Internal gateway error",
-                    true
-            );
+            case ERROR -> {
+                return buildResponse(
+                        GatewayResponseStatus.ERROR,
+                        generateGatewayReference(),
+                        "Gateway internal error",
+                        true,
+                        latencyMs
+                );
+            }
 
-            case RATE_LIMIT -> buildResponse(
-                    GatewayResponseStatus.RATE_LIMITED,
-                    null,
-                    "Gateway rate limit exceeded",
-                    true
-            );
-        };
-    }
+            case RATE_LIMIT -> {
+                return buildResponse(
+                        GatewayResponseStatus.RATE_LIMITED,
+                        generateGatewayReference(),
+                        "Gateway rate limit exceeded",
+                        true,
+                        latencyMs
+                );
+            }
 
-    /**
-     * Adds artificial latency to simulate real gateway response time.
-     */
-    protected void simulateDelay(long delayMillis) {
-
-        if (delayMillis <= 0) {
-            return;
-        }
-
-        try {
-            Thread.sleep(delayMillis);
-
-        } catch (InterruptedException e) {
-
-            Thread.currentThread().interrupt();
-
-            throw new RuntimeException(
-                    "Gateway simulation interrupted",
-                    e
+            default -> throw new IllegalArgumentException(
+                    "Unsupported simulation type: " + simulationType
             );
         }
     }
 
     /**
-     * Builds normalized orchestration response.
+     * Builds a normalized gateway response.
      */
     protected GatewayResponse buildResponse(
             GatewayResponseStatus status,
             String gatewayReference,
             String message,
-            boolean retryable
+            boolean retryable,
+            Long latencyMs
     ) {
 
         return new GatewayResponse(
@@ -102,7 +101,9 @@ public abstract class AbstractMockGatewayAdapter implements PaymentGateway {
                 status,
                 gatewayReference,
                 message,
-                retryable
+                retryable,
+                latencyMs,
+                Instant.now()
         );
     }
 
@@ -111,13 +112,20 @@ public abstract class AbstractMockGatewayAdapter implements PaymentGateway {
      */
     protected String generateGatewayReference() {
 
-        return getGatewayType().name() + "_" +
-                UUID.randomUUID().toString().replace("-", "");
-    }
+        String prefix = switch (getGatewayType()) {
 
-    /**
-     * Each concrete adapter must identify itself.
-     */
-    @Override
-    public abstract GatewayType getGatewayType();
+            case RAZORPAY -> "pay_";
+
+            case STRIPE -> "pi_";
+
+            case PAYU -> "payu_";
+
+            case UPI -> "upi_";
+        };
+
+        return prefix + UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .substring(0, 12);
+    }
 }

@@ -3,39 +3,41 @@ package com.payflow.orchestration.gateway.simulation;
 public class GatewaySimulationConfig {
 
     /**
-     * Defines what type of simulated response should occur.
+     * Determines the simulated gateway behavior.
      */
     private GatewaySimulationType simulationType;
 
     /**
-     * Artificial delay added before gateway responds.
+     * Simulated gateway processing latency in milliseconds.
      */
-    private long delayMillis;
+    private Long latencyMs;
 
     public GatewaySimulationConfig() {
     }
 
     public GatewaySimulationConfig(
             GatewaySimulationType simulationType,
-            long delayMillis
+            Long latencyMs
     ) {
         this.simulationType = simulationType;
-        this.delayMillis = delayMillis;
+        this.latencyMs = latencyMs;
     }
 
     public GatewaySimulationType getSimulationType() {
         return simulationType;
     }
 
-    public void setSimulationType(GatewaySimulationType simulationType) {
+    public void setSimulationType(
+            GatewaySimulationType simulationType
+    ) {
         this.simulationType = simulationType;
     }
 
-    public long getDelayMillis() {
-        return delayMillis;
+    public Long getLatencyMs() {
+        return latencyMs;
     }
 
-    public void setDelayMillis(long delayMillis) {
-        this.delayMillis = delayMillis;
+    public void setLatencyMs(Long latencyMs) {
+        this.latencyMs = latencyMs;
     }
 }

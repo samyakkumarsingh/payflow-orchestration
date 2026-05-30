@@ -1,5 +1,5 @@
 package com.payflow.orchestration.exception;
 
-public class GatewayExeption {
+public class CircuitBreakerOpenException {
     
 }

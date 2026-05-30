@@ -1,5 +1,7 @@
 package com.payflow.orchestration.gateway;
 
+import java.time.Instant;
+
 public class GatewayResponse {
 
     private GatewayType gatewayType;
@@ -24,6 +26,16 @@ public class GatewayResponse {
      */
     private boolean retryable;
 
+    /**
+     * Total gateway processing latency in milliseconds.
+     */
+    private Long latencyMs;
+
+    /**
+     * Timestamp when gateway processing completed.
+     */
+    private Instant processedAt;
+
     public GatewayResponse() {
     }
 
@@ -32,13 +44,17 @@ public class GatewayResponse {
             GatewayResponseStatus status,
             String gatewayReference,
             String message,
-            boolean retryable
+            boolean retryable,
+            Long latencyMs,
+            Instant processedAt
     ) {
         this.gatewayType = gatewayType;
         this.status = status;
         this.gatewayReference = gatewayReference;
         this.message = message;
         this.retryable = retryable;
+        this.latencyMs = latencyMs;
+        this.processedAt = processedAt;
     }
 
     public GatewayType getGatewayType() {
@@ -79,5 +95,21 @@ public class GatewayResponse {
 
     public void setRetryable(boolean retryable) {
         this.retryable = retryable;
+    }
+
+    public Long getLatencyMs() {
+        return latencyMs;
+    }
+
+    public void setLatencyMs(Long latencyMs) {
+        this.latencyMs = latencyMs;
+    }
+
+    public Instant getProcessedAt() {
+        return processedAt;
+    }
+
+    public void setProcessedAt(Instant processedAt) {
+        this.processedAt = processedAt;
     }
 }

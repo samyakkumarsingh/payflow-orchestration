@@ -1,5 +1,6 @@
 package com.payflow.orchestration.model;
 
+import com.payflow.orchestration.gateway.GatewayType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,6 +35,10 @@ public class Transaction {
 
     @Column(name = "gateway_reference")
     private String gatewayReference;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "gateway_type")
+    private GatewayType gatewayType;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -78,11 +83,11 @@ public class Transaction {
     }
 
     public String getCurrency() {
-    return currency;
+        return currency;
     }
 
     public void setCurrency(String currency) {
-    this.currency = currency;
+        this.currency = currency;
     }
 
     public String getGatewayReference() {
@@ -91,6 +96,14 @@ public class Transaction {
 
     public void setGatewayReference(String gatewayReference) {
         this.gatewayReference = gatewayReference;
+    }
+
+    public GatewayType getGatewayType() {
+        return gatewayType;
+    }
+
+    public void setGatewayType(GatewayType gatewayType) {
+        this.gatewayType = gatewayType;
     }
 
     public TransactionState getState() {

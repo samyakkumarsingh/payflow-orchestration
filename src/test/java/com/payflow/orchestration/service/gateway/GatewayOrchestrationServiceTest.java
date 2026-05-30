@@ -56,7 +56,7 @@ class GatewayOrchestrationServiceTest {
         GatewaySimulationConfig simulationConfig =
                 new GatewaySimulationConfig(
                         GatewaySimulationType.SUCCESS,
-                        0
+                        0L
                 );
 
         // Act
@@ -87,7 +87,7 @@ class GatewayOrchestrationServiceTest {
         );
 
         assertEquals(
-                "Payment authorized successfully",
+                "Payment authorised successfully",
                 log.getReason()
         );
     }
@@ -99,7 +99,7 @@ class GatewayOrchestrationServiceTest {
         GatewaySimulationConfig simulationConfig =
                 new GatewaySimulationConfig(
                         GatewaySimulationType.DECLINE,
-                        0
+                        0L
                 );
 
         // Act
@@ -142,7 +142,7 @@ class GatewayOrchestrationServiceTest {
         GatewaySimulationConfig simulationConfig =
                 new GatewaySimulationConfig(
                         GatewaySimulationType.TIMEOUT,
-                        0
+                        0L
                 );
 
         // Act
@@ -185,7 +185,7 @@ class GatewayOrchestrationServiceTest {
         GatewaySimulationConfig simulationConfig =
                 new GatewaySimulationConfig(
                         GatewaySimulationType.ERROR,
-                        0
+                        0L
                 );
 
         // Act
@@ -216,7 +216,7 @@ class GatewayOrchestrationServiceTest {
         );
 
         assertEquals(
-                "Internal gateway error",
+                "Gateway internal error",
                 log.getReason()
         );
     }
@@ -228,7 +228,7 @@ class GatewayOrchestrationServiceTest {
         GatewaySimulationConfig simulationConfig =
                 new GatewaySimulationConfig(
                         GatewaySimulationType.RATE_LIMIT,
-                        0
+                        0L
                 );
 
         // Act
